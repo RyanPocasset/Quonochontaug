@@ -60,3 +60,7 @@ If you use a different repository name, replace `QuonochontaugPond` in this READ
 The data come from the public sources listed on the Sources tab: URI Watershed Watch and the Salt Ponds Coalition, RIDEM, RIGIS, NOAA, NRCS, USGS, USDA and EPA. Credit them when you reuse figures or layers. Leaflet is © Volodymyr Agafonkin and contributors, used under the BSD 2-Clause license in `lib/LEAFLET-LICENSE.txt`.
 
 Built November 2026.
+
+## License
+
+© 2026 Pocasset Pokanoket Land Trust. All rights reserved. You're welcome to use the site, link to it and embed it unchanged with its credit; the code, text and data aren't licensed for reuse without permission. Third-party data and libraries keep their own terms. See [`LICENSE`](LICENSE).
