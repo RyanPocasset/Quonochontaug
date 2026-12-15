@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIKS-psi · Quonochontaug Pond watershed in 3D · PPLT AGIKS</title>
+<meta name="description" content="The Quonochontaug Pond watershed in 3D from 2022 lidar: the pond floor, the shore and barrier, every tree 5 m and taller, land cover, and NOAA sea-level rise from today's high tide to +3 ft. PPLT AGIKS-psi, Pocasset Pokanoket Land Trust.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b6f99'/%3E%3Cpath d='M10 40c8-6 14-6 22 0s14 6 22 0' fill='none' stroke='%23d8ecf7' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 26c4-6 10-8 16-4' fill='none' stroke='%23f2f4f0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f2f4f0; --panel:#ffffff; --ink:#1c2620; --muted:#5a6a61; --rule:#d5dbd3; --accent:#2c6a4c; --accent-ink:#ffffff; --water:#2b6f99; --shadow:0 2px 12px rgba(20,30,25,.18);
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#121815;--panel:#18201c;--ink:#e2e9e4;--muted:#9aaba1;--rule:#2d3a33;--accent:#7cc09b;--accent-ink:#0e1712;--water:#7fb6dc;--shadow:0 2px 14px rgba(0,0,0,.5);color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#121815;--panel:#18201c;--ink:#e2e9e4;--muted:#9aaba1;--rule:#2d3a33;--accent:#7cc09b;--accent-ink:#0e1712;--water:#7fb6dc;--shadow:0 2px 14px rgba(0,0,0,.5);color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:#cfdbe0}
+body{color:var(--ink);font:13px/1.4 var(--f-body)}
+#view{position:fixed;inset:0;touch-action:none}
+#c{display:block;width:100%;height:100%;outline:none}
+.card{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow)}
+#hdr{position:fixed;left:10px;top:10px;padding:8px 12px;max-width:min(430px,calc(100vw - 80px))}
+#hdr .brand{font:600 10.5px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#hdr h1{font:600 18px/1.15 var(--f-display);margin:2px 0 0}
+#hdr .sub{color:var(--muted);font-size:12px;margin-top:2px}
+body.embed #hdr{display:none}
+#ctl{position:fixed;right:10px;top:10px;width:286px;max-height:calc(100% - 20px);overflow-y:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+#ctl.closed{width:auto;padding:6px}
+#ctl.closed .body{display:none}
+#ctl .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ctl .top b{font:600 14px var(--f-display)}
+.ctlh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin:0 0 4px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button,.btn{font:500 12px var(--f-body);padding:4px 9px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.body{display:flex;flex-direction:column;gap:11px}
+.row{display:flex;align-items:center;gap:8px}
+.lay label{display:flex;gap:7px;align-items:center;padding:1px 0;cursor:pointer}
+.lay select{font:12px var(--f-body);margin-left:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:1px 3px}
+input[type=range]{width:100%;accent-color:var(--water)}
+#lvlv{font-weight:600;color:var(--water)}
+#lvls{font-size:12px;color:var(--muted);min-height:2.6em}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:-2px}
+#leg{position:fixed;left:10px;bottom:30px;padding:8px 10px;max-width:250px;font-size:12px}
+#leg:empty{display:none}
+#leg .t{font-weight:600;margin-bottom:4px}
+#leg .g{display:grid;grid-template-columns:14px 1fr;gap:3px 7px;align-items:center}
+#leg .sw{width:14px;height:11px;border-radius:2px;border:1px solid rgba(0,0,0,.18)}
+#leg .ramp{height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.15);margin:3px 0 1px}
+#leg .rl{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+#info{position:fixed;right:10px;bottom:30px;width:270px;padding:10px 12px;font-size:12.5px}
+#info h3{font:600 14px var(--f-display);margin:0 22px 4px 0}
+#info table{border-collapse:collapse;width:100%}
+#info td{padding:2px 0;vertical-align:top}
+#info td:first-child{color:var(--muted);padding-right:10px;white-space:nowrap}
+#info .x{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+#foot{position:fixed;left:0;right:0;bottom:0;height:22px;display:flex;align-items:center;gap:12px;padding:0 10px;font-size:11px;color:#2d3b33;background:rgba(242,244,240,.86)}
+#foot a{color:inherit}
+#foot .sp{flex:1}
+#load{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:5px 12px;font-size:12px;pointer-events:none;transition:opacity .3s}
+#load.done{opacity:0}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center}
+#msg.on{display:flex}
+#msg .card{padding:18px 22px;max-width:420px}
+.lab{position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:600 11.5px var(--f-body);color:#13201a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;will-change:transform}
+.lab.water{color:#0d366b;font-style:italic;font-weight:600}
+.lab.site{font-weight:500;font-size:11px}
+.lab.site::after{content:"";position:absolute;left:50%;bottom:-9px;width:7px;height:7px;margin-left:-4.5px;border-radius:50%;background:#1c2620;border:1.5px solid #fff}
+.lab.site{padding-bottom:10px;transform:translate(-50%,-100%)}
+.lab.site.dot{font-size:0;padding-bottom:9px;min-width:1px}
+.lab.big{font:600 14px var(--f-display);color:#0d366b}
+.lab.feat{font-size:11px}
+.lab.feat.wat{color:#0d366b;font-style:italic}
+#comp{position:fixed;left:10px;bottom:30px;width:42px;height:42px;cursor:pointer;display:none}
+#views{display:flex;flex-wrap:wrap;gap:5px}
+#views .vg{width:100%;font-size:11px;font-weight:600;color:var(--muted);margin-top:4px}
+.note{font-size:11.5px;color:var(--muted)}
+#about{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,15,12,.35)}
+#about.on{display:flex}
+#about .card{max-width:560px;max-height:80vh;overflow:auto;padding:16px 20px;font-size:13px}
+#about h2{font:600 17px var(--f-display);margin:0 0 8px}
+#about h3{font:600 14px var(--f-display);margin:12px 0 4px}
+#about p,#about li{margin:4px 0}
+@media (max-width:640px){
+  #ctl{width:min(286px,calc(100vw - 20px));top:68px;max-height:calc(100% - 78px)}
+  body.embed #ctl{top:10px;max-height:calc(100% - 20px)}
+  #hdr{max-width:calc(100vw - 20px)}
+  #hdr h1{font-size:15px}
+  #hdr .sub{display:none}
+  #info{left:10px;right:10px;width:auto;bottom:30px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><canvas id="c" tabindex="0" aria-label="3D view of the Quonochontaug Pond watershed. Drag to pan, right-drag or Ctrl-drag to rotate, scroll to zoom."></canvas></div>
+<div id="labs" aria-hidden="true"></div>
+
+<header id="hdr" class="card">
+  <div class="brand">PPLT AGIKS-psi</div>
+  <h1>Quonochontaug Pond watershed in 3D</h1>
+  <div class="sub">2022 lidar · the pond floor, shore and barrier · trees 5 m and taller · NOAA sea-level rise</div>
+</header>
+
+<div id="ctl" class="card" role="region" aria-label="3D view controls">
+  <div class="top"><b>View</b><button class="btn" id="ctlx" type="button" aria-expanded="true">Hide</button></div>
+  <div class="body">
+    <div>
+      <div class="ctlh" id="h-look">Colour</div>
+      <div class="seg" role="group" aria-labelledby="h-look" id="look"></div>
+    </div>
+    <div>
+      <div class="ctlh" id="h-can">Trees</div>
+      <div class="seg" role="group" aria-labelledby="h-can" id="can"></div>
+    </div>
+    <div>
+      <div class="ctlh"><label for="lvl">Water level</label></div>
+      <div class="row"><span id="lvlv">Today's high tide</span></div>
+      <input type="range" id="lvl" min="0" max="6" step="1" value="0" aria-describedby="lvls">
+      <div class="ticks"><span>Today</span><span>+1 ft</span><span>+2 ft</span><span>+3 ft</span></div>
+      <div id="lvls" aria-live="polite"></div>
+    </div>
+    <div class="lay">
+      <div class="ctlh">Layers</div>
+      <label><input type="checkbox" id="L-ws" checked> Watershed line</label>
+      <label><input type="checkbox" id="L-dim" checked> Fade land outside it</label>
+      <label><input type="checkbox" id="L-eel"> Eelgrass <select id="eely" aria-label="Eelgrass survey year"><option value="2021">2021</option><option value="2016">2016</option><option value="2012">2012</option></select></label>
+      <label><input type="checkbox" id="L-lst"> Water temperature <select id="lsty" aria-label="Season"><option value="s">Summer</option><option value="w">Winter</option></select></label>
+      <label><input type="checkbox" id="L-sites" checked> Water-testing sites</label>
+      <label><input type="checkbox" id="L-str" checked> Mapped streams</label>
+      <label><input type="checkbox" id="L-lab" checked> Place names</label>
+    </div>
+    <div>
+      <div class="ctlh" id="h-ve">Height exaggeration</div>
+      <div class="seg" role="group" aria-labelledby="h-ve" id="ve"></div>
+    </div>
+    <div>
+      <div class="ctlh">Go to</div>
+      <div id="views"></div>
+    </div>
+    <div class="note">Drag to move · right-drag or Ctrl-drag to turn · scroll or pinch to zoom · click the ground or a tree for details.</div>
+    <div><button class="btn" id="aboutb" type="button">About this model</button></div>
+  </div>
+</div>
+
+<div id="leg" class="card" aria-live="polite"></div>
+<div id="info" class="card" hidden role="dialog" aria-label="Details at the clicked spot"><button class="x" type="button" aria-label="Close">×</button><div id="infob"></div></div>
+<div id="load" class="card">Loading the 3D model…</div>
+<div id="msg"><div class="card" id="msgb"></div></div>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="ab-h"><div class="card" id="aboutc"></div></div>
+<footer id="foot"><span>PPLT AGIKS · Pocasset Pokanoket Land Trust</span><span class="sp"></span><span id="vtxt"></span><a href="#" id="srcl">Sources</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const EMBED = qs.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
+const FT = 3.28084, AC = 4046.856;
+const f1 = v => v.toLocaleString('en-US', {maximumFractionDigits:1, minimumFractionDigits:1});
+const f0 = v => Math.round(v).toLocaleString('en-US');
+function fail(html){ $('#msgb').innerHTML = html; $('#msg').classList.add('on'); $('#load').classList.add('done'); }
+if (typeof THREE === 'undefined') { fail('<b>The 3D library did not load.</b><br>This view needs an internet connection to cdnjs.cloudflare.com.'); throw new Error('three.js missing'); }
+
+// ---------- data loading ----------
+async function fetchBin(url){
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status);
+  const buf = await r.arrayBuffer(), u = new Uint8Array(buf);
+  if (u.length > 2 && u[0] === 0x1f && u[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('gzip');
+    return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  return buf;
+}
+const texLoader = new THREE.TextureLoader();
+function loadTex(url){
+  return new Promise((res, rej) => texLoader.load(url, t => {
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; res(t); }, undefined, () => rej(new Error(url))));
+}
+function dataTex(u8, w, h, fmt){   // rows north to south as stored; sampled with v flipped in the shaders
+  const t = new THREE.DataTexture(u8, w, h, fmt || THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
+
+// ---------- renderer, scene, camera ----------
+const canvas = $('#c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); }
+catch (e) { fail('<b>3D graphics are turned off or not supported in this browser.</b><br>Try another browser, or turn on hardware acceleration.'); throw e; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const MOBILE = Math.min(screen.width, screen.height) < 700 || /Mobi|Android/i.test(navigator.userAgent);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfdbe0);
+const camera = new THREE.PerspectiveCamera(45, 1, 1.5, 60000);
+const world = new THREE.Group(); scene.add(world);      // y = metres; world.scale.y = height exaggeration
+const target = new THREE.Vector3();
+const hemi = new THREE.HemisphereLight(0xf4f7ff, 0x3a4636, 0.95); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-0.45, 0.8, 0.35); scene.add(sun);
+const SUN = new THREE.Vector3(-0.45, 0.8, 0.35).normalize();
+
+const state = {mode:'naip', canopy:'crowns', level:0, ve:2, ws:true, dim:true, eel:false, eely:'2021', lst:false, lsty:'s', sites:true, str:true, lab:true};
+let S, CX, CY, GX0, GY0, GX1, GY1, TS, ZOFF, ZSC;
+let OV = null;           // overview: heights, textures
+const tiles = new Map();  // key -> tile
+
+// ---------- shaders ----------
+const PAL_N = 16;
+const groundVS = `
+varying vec2 vUv; varying vec3 vW; varying float vZ;
+void main(){ vUv = uv; vZ = position.y; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const groundFS = `
+uniform sampler2D uN, uO, uA, uL; uniform int uMode; uniform float uLevel, uWaterZ, uWater0, uEelBit, uDim, uLst, uFine, uHasO;
+uniform vec4 uScene; uniform vec4 uLBox; uniform vec3 uPal[${PAL_N}]; uniform vec3 uSun;
+varying vec2 vUv; varying vec3 vW; varying float vZ;
+float bitAt(float v, float b){ return mod(floor(v / pow(2.0, b)), 2.0); }
+vec3 hyps(float z){
+  vec3 c0 = vec3(0.70,0.80,0.60), c1 = vec3(0.86,0.85,0.66), c2 = vec3(0.78,0.66,0.50), c3 = vec3(0.62,0.52,0.42);
+  float t = clamp(z / 45.0, 0.0, 1.0);
+  return t < 0.33 ? mix(c0, c1, t/0.33) : t < 0.66 ? mix(c1, c2, (t-0.33)/0.33) : mix(c2, c3, (t-0.66)/0.34);
+}
+vec3 deep(float d){
+  vec3 a = vec3(0.70,0.88,0.93), b = vec3(0.27,0.60,0.78), c = vec3(0.07,0.25,0.48);
+  float t = clamp(d / 5.0, 0.0, 1.0);
+  return t < 0.5 ? mix(a, b, t*2.0) : mix(b, c, (t-0.5)*2.0);
+}
+void main(){
+  vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+  if (n.y < 0.0) n = -n;
+  vec2 st = vec2(vUv.x, 1.0 - vUv.y);
+  vec4 a = texture2D(uA, st);
+  float lc = floor(a.r * 255.0 + 0.5), fs = floor(a.g * 255.0 + 0.5), fl = floor(a.b * 255.0 + 0.5);
+  float lam = max(dot(n, uSun), 0.0);
+  vec3 c;
+  bool water0 = fs < 0.5;
+  if (uMode == 0) c = texture2D(uN, vUv).rgb;
+  else if (uMode == 1) c = uHasO > 0.5 ? texture2D(uO, vUv).rgb : texture2D(uN, vUv).rgb;
+  else if (uMode == 2) { int k = int(lc); c = uPal[0]; for (int i = 0; i < ${PAL_N}; i++) if (i == k) c = uPal[i]; }
+  else c = water0 ? deep(uWater0 - vZ) : hyps(vZ);
+  float shade = uMode == 3 ? (0.42 + 0.68 * lam) : (uMode == 2 ? 0.72 + 0.34 * lam : 0.80 + 0.26 * lam);
+  c *= shade;
+  if (uEelBit > 0.5 && bitAt(fl, uEelBit) > 0.5) c = mix(c, vec3(0.10, 0.62, 0.36), 0.62);
+  bool flooded = fs <= uLevel + 0.5;
+  if (flooded && vZ < uWaterZ) {
+    float d = uWaterZ - vZ;
+    if (!water0) c = mix(c, vec3(0.16, 0.47, 0.86), 0.55 + 0.35 * (1.0 - exp(-d * 1.2)));
+    else if (uMode < 2) c = mix(c, vec3(0.10, 0.33, 0.50), 0.22 * (1.0 - exp(-d * 0.8)));
+  }
+  if (uLst > 0.5 && water0) {
+    vec2 q = vec2((vW.x - uLBox.x) / uLBox.z, (vW.z - uLBox.y) / uLBox.w);   // 0,0 at the image's north-west corner
+    if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { vec4 l = texture2D(uL, vec2(q.x, 1.0 - q.y)); c = mix(c, l.rgb, l.a > 0.75 ? l.a * 0.92 : l.a * 0.45); }   // grey band = masked shoreline pixels, kept light
+  }
+  if (uDim > 0.5 && bitAt(fl, 0.0) < 0.5 && !water0) c = mix(c, vec3(0.93, 0.94, 0.93), 0.5);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const waterFS = `
+uniform sampler2D uA; uniform float uLevel, uOpacity; varying vec2 vUv; varying vec3 vW;
+void main(){
+  float fs = floor(texture2D(uA, vec2(vUv.x, 1.0 - vUv.y)).g * 255.0 + 0.5);
+  if (fs > uLevel + 0.5) discard;
+  gl_FragColor = vec4(0.30, 0.55, 0.72, uOpacity);
+}`;
+const waterVS = `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const crownVS = `
+varying vec3 vW; varying float vH;
+void main(){ vec4 p = instanceMatrix * vec4(position, 1.0); vH = p.y; vec4 w = modelMatrix * p; vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const crownFS = `
+uniform sampler2D uN, uO; uniform int uMode; uniform vec4 uBox; uniform vec3 uSun; uniform vec3 uTint; uniform float uHasO;
+varying vec3 vW; varying float vH;
+void main(){
+  vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+  vec2 uv = vec2((vW.x - uBox.x) / uBox.z, (uBox.y - vW.z) / uBox.z);
+  vec3 c;
+  if (uMode == 0) c = texture2D(uN, uv).rgb;
+  else if (uMode == 1) c = uHasO > 0.5 ? texture2D(uO, uv).rgb : texture2D(uN, uv).rgb;
+  else if (uMode == 2) c = uTint;
+  else { float t = clamp(vH / 30.0, 0.0, 1.0); c = mix(vec3(0.62,0.80,0.45), vec3(0.06,0.32,0.18), t); }
+  float lam = max(dot(n, uSun), 0.0);
+  c *= 0.66 + 0.46 * lam;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const trunkFS = `void main(){ gl_FragColor = vec4(0.30, 0.25, 0.20, 1.0); }`;
+const trunkVS = `void main(){ gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }`;
+const ptVS = `
+uniform float uSize; varying vec3 vW; varying float vH; attribute float h;
+void main(){ vH = h; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uSize / -mv.z, 1.0, 7.0); }`;
+const ptFS = `
+uniform sampler2D uN, uO; uniform int uMode; uniform vec4 uBox; uniform float uHasO; varying vec3 vW; varying float vH;
+void main(){
+  vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard;
+  vec2 uv = vec2((vW.x - uBox.x) / uBox.z, (uBox.y - vW.z) / uBox.z);
+  vec3 c;
+  if (uMode == 0) c = texture2D(uN, uv).rgb;
+  else if (uMode == 1) c = uHasO > 0.5 ? texture2D(uO, uv).rgb : texture2D(uN, uv).rgb;
+  else { float t = clamp(vH / 30.0, 0.0, 1.0); c = t < 0.5 ? mix(vec3(0.97,0.85,0.35), vec3(0.35,0.72,0.35), t*2.0) : mix(vec3(0.35,0.72,0.35), vec3(0.05,0.30,0.32), (t-0.5)*2.0); }
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const lineVS = `void main(){ gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`;
+
+// ---------- palette ----------
+let PAL = [];
+function palUniform(){ const a = []; for (let i = 0; i < PAL_N; i++) { const c = PAL[i] || '#000000'; a.push(new THREE.Color(c)); } return a; }
+const MODES = [['naip','Summer photo'],['leafoff','Leaf-off photo'],['lc','Land cover'],['relief','Relief & depth']];
+const modeNum = () => ({naip:0, leafoff:1, lc:2, relief:3})[state.mode];
+
+// ---------- geometry ----------
+// heights: Float32Array n*n (rows north to south), NaN = no data; tile origin (west, north) in local x/z
+function groundGeom(hgt, n, step, x0, z0, skirt){
+  const pos = new Float32Array(n*n*3), uv = new Float32Array(n*n*2), span = step*(n-1);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const k = r*n + c, h = hgt[k];
+    pos[3*k] = x0 + c*step; pos[3*k+1] = isFinite(h) ? h : 0; pos[3*k+2] = z0 + r*step;
+    uv[2*k] = c/(n-1); uv[2*k+1] = 1 - r/(n-1);
+  }
+  const idx = [];
+  const ok = k => isFinite(hgt[k]);
+  for (let r = 0; r < n-1; r++) for (let c = 0; c < n-1; c++) {
+    const a = r*n + c, b = a + 1, d = a + n, e = d + 1;
+    if (ok(a) && ok(d) && ok(b)) idx.push(a, d, b);
+    if (ok(b) && ok(d) && ok(e)) idx.push(b, d, e);
+  }
+  let P = pos, U = uv;
+  if (skirt) {   // short walls along the tile edge hide cracks between detail levels
+    const edge = [];
+    for (let c = 0; c < n; c++) edge.push(c);
+    for (let r = 1; r < n; r++) edge.push(r*n + n-1);
+    for (let c = n-2; c >= 0; c--) edge.push((n-1)*n + c);
+    for (let r = n-2; r > 0; r--) edge.push(r*n);
+    edge.push(0);
+    const base = n*n, m = edge.length;
+    P = new Float32Array(pos.length + m*3); P.set(pos); U = new Float32Array(uv.length + m*2); U.set(uv);
+    for (let i = 0; i < m; i++) { const k = edge[i];
+      P[3*(base+i)] = pos[3*k]; P[3*(base+i)+1] = pos[3*k+1] - skirt; P[3*(base+i)+2] = pos[3*k+2]; U[2*(base+i)] = uv[2*k]; U[2*(base+i)+1] = uv[2*k+1]; }
+    for (let i = 0; i < m-1; i++) { const a = edge[i], b = edge[i+1]; if (!ok(a) || !ok(b)) continue; idx.push(a, base+i, b, b, base+i, base+i+1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  g.setIndex(idx.length > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  g.computeBoundingSphere(); return g;
+}
+function quad(x0, z0, size){
+  const g = new THREE.PlaneGeometry(size, size); g.rotateX(-Math.PI/2); g.translate(x0 + size/2, 0, z0 + size/2); return g;
+}
+function decodeZ(u16){ const out = new Float32Array(u16.length); for (let i = 0; i < u16.length; i++) out[i] = u16[i] ? u16[i]/ZSC - ZOFF : NaN; return out; }
+
+// ---------- materials ----------
+function groundMat(tex){
+  return new THREE.ShaderMaterial({vertexShader:groundVS, fragmentShader:groundFS, extensions:{derivatives:true},
+    uniforms:{uN:{value:tex.n}, uO:{value:tex.o || tex.n}, uA:{value:tex.a}, uL:{value:OV ? OV.lst[state.lsty] || null : null}, uHasO:{value:tex.o ? 1 : 0},
+      uMode:{value:modeNum()}, uLevel:{value:state.level}, uWaterZ:{value:waterZ(state.level)}, uWater0:{value:waterZ(0)},
+      uEelBit:{value:eelBit()}, uDim:{value:state.dim ? 1 : 0}, uLst:{value:state.lst ? 1 : 0}, uFine:{value:0},
+      uScene:{value:new THREE.Vector4()}, uLBox:{value:OV ? OV.lbox : new THREE.Vector4()}, uPal:{value:palUniform()}, uSun:{value:SUN}}});
+}
+function waterMat(a){
+  return new THREE.ShaderMaterial({vertexShader:waterVS, fragmentShader:waterFS, transparent:true, depthWrite:false,
+    uniforms:{uA:{value:a}, uLevel:{value:state.level}, uOpacity:{value:0.16}}});
+}
+function eelBit(){ return state.eel ? ({'2012':1, '2016':2, '2021':3})[state.eely] : 0; }
+function waterZ(step){ return S ? S.water.z[step] : 0.4; }
+const allGroundMats = new Set(), allWaterMats = new Set(), allCrownMats = new Set(), allPtMats = new Set();
+function syncUniforms(){
+  const m = modeNum();
+  for (const mt of allGroundMats) { const u = mt.uniforms; u.uMode.value = m; u.uLevel.value = state.level; u.uWaterZ.value = waterZ(state.level);
+    u.uEelBit.value = eelBit(); u.uDim.value = state.dim ? 1 : 0; u.uLst.value = state.lst ? 1 : 0; u.uL.value = OV.lst[state.lsty]; u.uLBox.value = OV.lbox; }
+  for (const mt of allWaterMats) mt.uniforms.uLevel.value = state.level;
+  for (const mt of allCrownMats) mt.uniforms.uMode.value = m;
+  for (const mt of allPtMats) mt.uniforms.uMode.value = m;
+}
+
+// ---------- overview (whole scene, 10 m) ----------
+async function loadOverview(){
+  const o = S.ov;
+  const [hb, ab, tn, to, ls, lw] = await Promise.all([fetchBin(o.h), fetchBin(o.a), loadTex(o.n), loadTex(o.o).catch(() => null),
+    loadTex(S.lst.s).catch(() => null), loadTex(S.lst.w).catch(() => null)]);
+  const H = decodeZ(new Uint16Array(hb));
+  const A = new Uint8Array(ab);                     // 3 planes nx*ny: land cover, first flood step, flags
+  const N = o.nx*o.ny, rgba = new Uint8Array(N*4);
+  for (let i = 0; i < N; i++) { rgba[4*i] = A[i]; rgba[4*i+1] = A[N+i]; rgba[4*i+2] = A[2*N+i]; rgba[4*i+3] = 255; }
+  const lb = S.lst.box;  // UTM x0, y0, x1, y1
+  OV = {nx:o.nx, ny:o.ny, res:o.res, H, A, tn, to, at:dataTex(rgba, o.nx, o.ny), lst:{s:ls, w:lw},
+        lbox:new THREE.Vector4(lb[0]-CX, CY-lb[3], lb[2]-lb[0], lb[3]-lb[1])};
+}
+function ovHeight(x, z){   // local x/z -> metres (bilinear on the 10 m overview); null outside
+  const fx = (x + CX - GX0)/OV.res, fy = (GY1 - (CY - z))/OV.res;
+  if (fx < 0 || fy < 0 || fx > OV.nx-1 || fy > OV.ny-1) return null;
+  const c = Math.min(OV.nx-2, Math.floor(fx)), r = Math.min(OV.ny-2, Math.floor(fy)), tx = fx - c, ty = fy - r, n = OV.nx;
+  const a = OV.H[r*n+c], b = OV.H[r*n+c+1], d = OV.H[(r+1)*n+c], e = OV.H[(r+1)*n+c+1];
+  if (!isFinite(a+b+d+e)) { const v = [a,b,d,e].filter(isFinite); return v.length ? v.reduce((p,q) => p+q)/v.length : null; }
+  return (a*(1-tx) + b*tx)*(1-ty) + (d*(1-tx) + e*tx)*ty;
+}
+function ovAttr(x, z){
+  const c = Math.round((x + CX - GX0)/OV.res), r = Math.round((GY1 - (CY - z))/OV.res);
+  if (c < 0 || r < 0 || c >= OV.nx || r >= OV.ny) return null;
+  const i = r*OV.nx + c, N = OV.nx*OV.ny; return [OV.A[i], OV.A[N+i], OV.A[2*N+i]];
+}
+
+// ---------- tiles ----------
+function tileOrigin(t){ return {x0: GX0 + t.i*TS - CX, z0: CY - (GY0 + (t.j+1)*TS)}; }   // west edge, north edge in local coords
+function buildCoarse(t){
+  const n = Math.round(TS/OV.res) + 1, hgt = new Float32Array(n*n);
+  const c0 = Math.round(t.i*TS/OV.res), r0 = Math.round((GY1 - (GY0 + (t.j+1)*TS))/OV.res);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) hgt[r*n+c] = OV.H[(r0+r)*OV.nx + c0+c];
+  const {x0, z0} = tileOrigin(t);
+  const g = groundGeom(hgt, n, OV.res, x0, z0, 6);
+  // uv -> scene texture coordinates
+  const uv = g.attributes.uv.array, sw = GX1 - GX0, sh = GY1 - GY0;
+  for (let i = 0; i < uv.length; i += 2) { const px = x0 + uv[i]*TS, pz = z0 + (1 - uv[i+1])*TS;
+    uv[i] = (px + CX - GX0)/sw; uv[i+1] = 1 - (GY1 - (CY - pz))/sh; }
+  const m = groundMat({n:OV.tn, o:OV.to, a:OV.at}); allGroundMats.add(m);
+  const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+  const wq = quad(x0, z0, TS), wuv = wq.attributes.uv.array;
+  for (let i = 0; i < wuv.length; i += 2) { const px = x0 + wuv[i]*TS, pz = z0 + (1 - wuv[i+1])*TS;
+    wuv[i] = (px + CX - GX0)/sw; wuv[i+1] = 1 - (GY1 - (CY - pz))/sh; }
+  const wm = waterMat(OV.at); allWaterMats.add(wm);
+  const water = new THREE.Mesh(wq, wm); water.renderOrder = 5; water.position.y = waterZ(state.level); water.userData.isWater = true;
+  const grp = new THREE.Group(); grp.add(mesh); grp.add(water); world.add(grp);
+  t.coarse = grp; t.coarseMats = [m, wm];
+}
+async function loadFine(t){
+  t.loading = true;
+  const base = S.tdir + t.k + '.';
+  try {
+    const wantO = t.o !== 0;   // a few open-ocean tiles have no March 2026 photo
+    const [gb, ab, tn, to] = await Promise.all([fetchBin(base + 'g.bin'), fetchBin(base + 'a.bin'), loadTex(base + 'n.webp'),
+      wantO ? loadTex(base + 'o.webp').catch(() => null) : null]);
+    const n = S.fine.n, hgt = decodeZ(new Uint16Array(gb));
+    const A = new Uint8Array(ab), L1 = S.fine.a1, L2 = S.fine.a2;   // land cover at a1 x a1; flood step and flags at a2 x a2
+    const rgba = new Uint8Array(L1*L1*4), f = L1/L2;
+    for (let r = 0; r < L1; r++) for (let c = 0; c < L1; c++) {
+      const i = r*L1 + c, j = Math.floor(r/f)*L2 + Math.floor(c/f);
+      rgba[4*i] = A[i]; rgba[4*i+1] = A[L1*L1 + j]; rgba[4*i+2] = A[L1*L1 + L2*L2 + j]; rgba[4*i+3] = 255; }
+    const at = dataTex(rgba, L1, L1);
+    const {x0, z0} = tileOrigin(t);
+    const g = groundGeom(hgt, n, TS/(n-1), x0, z0, 4);
+    const m = groundMat({n:tn, o:to, a:at}); allGroundMats.add(m);
+    const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    const wm = waterMat(at); allWaterMats.add(wm);
+    const water = new THREE.Mesh(quad(x0, z0, TS), wm); water.renderOrder = 5; water.position.y = waterZ(state.level); water.userData.isWater = true;
+    const grp = new THREE.Group(); grp.add(mesh); grp.add(water);
+    t.fine = {grp, mats:[m, wm], tex:[tn, to, at], hgt, n, A, L1, L2, x0, z0, box:new THREE.Vector4(x0, z0 + TS, TS, TS)};
+    if (t.nt) await loadTrees(t);
+    if (state.canopy === 'points' && t.np) await loadPoints(t);
+    world.add(grp);
+    if (t.coarse) t.coarse.visible = false;
+    applyCanopy(t);
+  } catch (e) { console.warn('tile', t.k, e); t.failed = (t.failed || 0) + 1; }
+  t.loading = false; t.used = performance.now(); needRender = true;
+}
+function disposeFine(t){
+  const F = t.fine; if (!F) return;
+  world.remove(F.grp); if (F.trees) world.remove(F.trees); if (F.pts) world.remove(F.pts);
+  F.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  for (const m of F.mats) { m.dispose(); allGroundMats.delete(m); allWaterMats.delete(m); }
+  for (const tx of F.tex) if (tx) tx.dispose();
+  if (F.trees) { F.trees.traverse(o => { if (o.geometry && o.geometry !== CROWN_G && o.geometry !== CONE_G && o.geometry !== TRUNK_G) o.geometry.dispose(); if (o.material) { o.material.dispose(); allCrownMats.delete(o.material); } }); }
+  if (F.pts) { F.pts.geometry.dispose(); F.pts.material.dispose(); allPtMats.delete(F.pts.material); }
+  t.fine = null; if (t.coarse) t.coarse.visible = true;
+}
+
+// trees: SoA uint16 x, y (dm), zg (encoded), h (cm), uint8 r (0.05 m), base (/255 of height), type (0 deciduous, 1 evergreen: green in the March photo)
+const CROWN_G = new THREE.IcosahedronGeometry(1, 1);
+const CONE_G = new THREE.ConeGeometry(1, 1, 7, 1); CONE_G.translate(0, 0, 0);
+const TRUNK_G = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true); TRUNK_G.translate(0, 0.5, 0);
+async function loadTrees(t){
+  const buf = await fetchBin(S.tdir + t.k + '.t.bin');
+  const n = new Uint32Array(buf, 0, 1)[0]; let o = 4;
+  const X = new Uint16Array(buf, o, n); o += 2*n; const Y = new Uint16Array(buf, o, n); o += 2*n;
+  const Z = new Uint16Array(buf, o, n); o += 2*n; const Hh = new Uint16Array(buf, o, n); o += 2*n;
+  const R = new Uint8Array(buf, o, n); o += n; const Bs = new Uint8Array(buf, o, n); o += n; const Ty = new Uint8Array(buf, o, n);
+  const F = t.fine, nb = Ty.reduce((a, v) => a + (v === 0), 0), nc = n - nb;
+  const mk = (geo, cnt, tint) => {
+    const m = new THREE.ShaderMaterial({vertexShader:crownVS, fragmentShader:crownFS, extensions:{derivatives:true},
+      uniforms:{uN:{value:F.tex[0]}, uO:{value:F.tex[1] || F.tex[0]}, uHasO:{value:F.tex[1] ? 1 : 0}, uMode:{value:modeNum()}, uBox:{value:F.box}, uSun:{value:SUN}, uTint:{value:new THREE.Color(tint)}}});
+    allCrownMats.add(m);
+    const im = new THREE.InstancedMesh(geo, m, Math.max(1, cnt)); im.count = cnt; im.frustumCulled = false; return im;
+  };
+  const broad = mk(CROWN_G, nb, PAL[6] || '#3f8a3a'), needle = mk(CONE_G, nc, PAL[7] || '#1f5a3a');
+  const trunkM = new THREE.ShaderMaterial({vertexShader:trunkVS, fragmentShader:trunkFS});
+  const trunks = new THREE.InstancedMesh(TRUNK_G, trunkM, Math.max(1, n)); trunks.count = n; trunks.frustumCulled = false;
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  const rec = {x:new Float32Array(n), z:new Float32Array(n), zg:new Float32Array(n), h:new Float32Array(n), r:new Float32Array(n), ty:Ty};
+  let ib = 0, ic = 0;
+  for (let i = 0; i < n; i++) {
+    const x = F.x0 + X[i]/10, z = F.z0 + TS - Y[i]/10, zg = Z[i]/ZSC - ZOFF, h = Hh[i]/100, r = Math.max(0.6, R[i]*0.05), b = h * Bs[i]/255;
+    rec.x[i] = x; rec.z[i] = z; rec.zg[i] = zg; rec.h[i] = h; rec.r[i] = r;
+    const ch = Math.max(1.0, h - b);
+    if (Ty[i] === 0) { p.set(x, zg + b + ch/2, z); s.set(r, ch/2, r); M.compose(p, q, s); broad.setMatrixAt(ib++, M); }
+    else { p.set(x, zg + b + ch/2, z); s.set(r, ch, r); M.compose(p, q, s); needle.setMatrixAt(ic++, M); }
+    p.set(x, zg - 0.3, z); s.set(Math.max(0.12, h*0.012), b + 0.3 + ch*0.25, Math.max(0.12, h*0.012)); M.compose(p, q, s); trunks.setMatrixAt(i, M);
+  }
+  broad.instanceMatrix.needsUpdate = needle.instanceMatrix.needsUpdate = trunks.instanceMatrix.needsUpdate = true;
+  const grp = new THREE.Group(); grp.add(broad); grp.add(needle); grp.add(trunks);
+  F.trees = grp; F.treeRec = rec; world.add(grp);
+}
+// points: uint16 x, y (cm), z (encoded), uint8 flags (bit0 top of canopy), plus uint8 height above ground (0.25 m)
+async function loadPoints(t){
+  const F = t.fine; if (!F || F.pts || F.ptsLoading) return; F.ptsLoading = true;
+  try {
+    const buf = await fetchBin(S.tdir + t.k + '.p.bin');
+    const n = new Uint32Array(buf, 0, 1)[0]; let o = 4;
+    const X = new Uint16Array(buf, o, n); o += 2*n; const Y = new Uint16Array(buf, o, n); o += 2*n; const Z = new Uint16Array(buf, o, n); o += 2*n;
+    const Hh = new Uint8Array(buf, o, n);
+    const pos = new Float32Array(n*3), hh = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos[3*i] = F.x0 + X[i]/100; pos[3*i+1] = Z[i]/ZSC - ZOFF; pos[3*i+2] = F.z0 + TS - Y[i]/100; hh[i] = Hh[i]*0.25; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('h', new THREE.BufferAttribute(hh, 1));
+    const m = new THREE.ShaderMaterial({vertexShader:ptVS, fragmentShader:ptFS,
+      uniforms:{uN:{value:F.tex[0]}, uO:{value:F.tex[1] || F.tex[0]}, uHasO:{value:F.tex[1] ? 1 : 0}, uMode:{value:modeNum()}, uBox:{value:F.box}, uSize:{value:900 * renderer.getPixelRatio()}}});
+    allPtMats.add(m);
+    if (!t.fine) { g.dispose(); m.dispose(); return; }
+    F.pts = new THREE.Points(g, m); F.pts.frustumCulled = false; world.add(F.pts); applyCanopy(t);
+  } catch (e) { console.warn('points', t.k, e); }
+  if (t.fine) t.fine.ptsLoading = false; needRender = true;
+}
+function applyCanopy(t){
+  const F = t.fine; if (!F) return;
+  const near = t.near !== false;
+  if (F.trees) F.trees.visible = state.canopy === 'crowns' && near;
+  if (F.pts) F.pts.visible = state.canopy === 'points' && near;
+  if (state.canopy === 'points' && near && t.np && !F.pts) loadPoints(t);
+}
+
+// ---------- streaming ----------
+const FINE_D = MOBILE ? 1300 : 1900, NEAR_D = MOBILE ? 800 : 1150, MAXFINE = MOBILE ? 12 : 22, MAXLOAD = 3;
+const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere();
+function stream(){
+  if (!OV) return;
+  camera.updateMatrixWorld(); pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
+  const want = [];
+  for (const t of tiles.values()) {
+    const cx = t.cx, cz = t.cz, cy = t.zm*state.ve;
+    const d = Math.hypot(camera.position.x - cx, (camera.position.y - cy)*0.8, camera.position.z - cz);
+    const dt = Math.hypot(target.x - cx, target.z - cz);
+    t.dist = Math.min(d, dt + 0.5*d);
+    sph.center.set(cx, cy, cz); sph.radius = TS*0.75 + 60;
+    t.vis = frustum.intersectsSphere(sph);
+    const near = t.dist < NEAR_D;
+    if (t.near !== near) { t.near = near; applyCanopy(t); }
+    if (t.vis && t.dist < FINE_D && t.has) want.push(t);
+  }
+  want.sort((a, b) => a.dist - b.dist);
+  const keep = new Set(want.slice(0, MAXFINE));
+  let loading = [...tiles.values()].filter(t => t.loading).length;
+  for (const t of keep) if (!t.fine && !t.loading && (t.failed || 0) < 2 && loading < MAXLOAD) { loading++; loadFine(t); }
+  const fine = [...tiles.values()].filter(t => t.fine);
+  if (fine.length > MAXFINE + 4) {
+    fine.sort((a, b) => b.dist - a.dist);
+    for (const t of fine.slice(0, fine.length - MAXFINE)) if (!keep.has(t)) disposeFine(t);
+  }
+}
+
+// ---------- ground lookup and picking ----------
+function tileAt(x, z){
+  const i = Math.floor((x + CX - GX0)/TS), j = Math.floor((CY - z - GY0)/TS);
+  return tiles.get(i + '_' + j) || null;
+}
+function groundAt(x, z){
+  const t = tileAt(x, z);
+  if (t && t.fine) {
+    const F = t.fine, n = F.n, st = TS/(n-1), fx = (x - F.x0)/st, fy = (z - F.z0)/st;
+    const c = Math.max(0, Math.min(n-2, Math.floor(fx))), r = Math.max(0, Math.min(n-2, Math.floor(fy))), tx = fx - c, ty = fy - r;
+    const a = F.hgt[r*n+c], b = F.hgt[r*n+c+1], d = F.hgt[(r+1)*n+c], e = F.hgt[(r+1)*n+c+1];
+    if (isFinite(a+b+d+e)) return (a*(1-tx) + b*tx)*(1-ty) + (d*(1-tx) + e*tx)*ty;
+  }
+  return ovHeight(x, z);
+}
+function attrAt(x, z){
+  const t = tileAt(x, z);
+  if (t && t.fine) { const F = t.fine;
+    const c = Math.floor((x - F.x0)/TS*F.L1), r = Math.floor((z - F.z0)/TS*F.L1);
+    if (c >= 0 && r >= 0 && c < F.L1 && r < F.L1) { const c2 = Math.floor(c*F.L2/F.L1), r2 = Math.floor(r*F.L2/F.L1);
+      return [F.A[r*F.L1 + c], F.A[F.L1*F.L1 + r2*F.L2 + c2], F.A[F.L1*F.L1 + F.L2*F.L2 + r2*F.L2 + c2]]; } }
+  return ovAttr(x, z);
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function rayAt(px, py){ const r = canvas.getBoundingClientRect(); ndc.set(((px - r.left)/r.width)*2 - 1, -((py - r.top)/r.height)*2 + 1); ray.setFromCamera(ndc, camera); return ray.ray; }
+function surfY(x, z){ const g = groundAt(x, z); if (g == null) return null; const w = waterZ(state.level); return Math.max(g, isFinite(w) ? Math.min(w, g + 50) : g) * state.ve; }
+function hitGround(R, water){
+  const o = R.origin, d = R.direction, maxD = 60000;
+  const yAt = s => { const x = o.x + d.x*s, z = o.z + d.z*s; const g = groundAt(x, z); if (g == null) return null;
+    let y = g; if (water) { const a = attrAt(x, z); if (a && a[1] <= state.level && y < waterZ(state.level)) y = waterZ(state.level); } return y*state.ve; };
+  let prev = 0;
+  for (let s = 1; s <= maxD; s += Math.max(1, s*0.008)) {
+    const y = yAt(s); if (y == null) { prev = s; continue; }
+    if (o.y + d.y*s <= y) {
+      let lo = prev, hi = s;
+      for (let k = 0; k < 18; k++) { const m = (lo + hi)/2, ym = yAt(m); if (ym != null && o.y + d.y*m <= ym) hi = m; else lo = m; }
+      return o.clone().addScaledVector(d, hi);
+    }
+    prev = s;
+  }
+  return null;
+}
+function planeHit(R, y){ const dy = R.direction.y; if (Math.abs(dy) < 1e-6) return null; const s = (y - R.origin.y)/dy; return s > 0 && s < 120000 ? R.origin.clone().addScaledVector(R.direction, s) : null; }
+function navPick(px, py){ const R = rayAt(px, py); return hitGround(R, false) || planeHit(R, target.y); }
+
+// ---------- navigation (grab the ground; turn about the point under the cursor; zoom to the cursor) ----------
+const UP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0), nq = new THREE.Quaternion(), na = new THREE.Vector3(), nb = new THREE.Vector3(), nc = new THREE.Vector3();
+const nav = {drag:null, touches:new Map(), pinch:null, inert:null, zoom:{left:0, A:null, t:0, x:-1, y:-1}, keys:new Set()};
+const MIN_D = 25, MAX_D = 16000;
+let fly = null, needRender = true;
+const pivot = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 40), new THREE.MeshBasicMaterial({color:0xffd34d, transparent:true, opacity:0.9, depthTest:false, side:THREE.DoubleSide}));
+pivot.rotation.x = -Math.PI/2; pivot.visible = false; pivot.renderOrder = 20; scene.add(pivot);
+function clampCam(){
+  const g = groundAt(camera.position.x, camera.position.z);
+  const floor = ((g == null ? 0 : Math.max(g, waterZ(state.level))) + 6) * state.ve;
+  if (camera.position.y < floor) { const dy = floor - camera.position.y; camera.position.y += dy; target.y += dy*0.0; }
+  const r = 11000, dx = camera.position.x, dz = camera.position.z;
+  if (Math.hypot(dx, dz) > r) { const k = r/Math.hypot(dx, dz); const ox = dx*(1-k), oz = dz*(1-k); camera.position.x -= ox; camera.position.z -= oz; target.x -= ox; target.z -= oz; }
+}
+function panTo(px, py){
+  const dr = nav.drag, q = planeHit(rayAt(px, py), dr.A.y); if (!q) return null;
+  const dv = na.subVectors(dr.A, q); dv.y = 0;
+  const lim = 0.6*Math.max(5, camera.position.distanceTo(dr.A)); if (dv.length() > lim) dv.setLength(lim);
+  camera.position.add(dv); target.add(dv); return dv;
+}
+function rotAbout(P, yaw, tilt){
+  if (yaw) { nq.setFromAxisAngle(UP, yaw); camera.position.sub(P).applyQuaternion(nq).add(P); target.sub(P).applyQuaternion(nq).add(P); }
+  camera.lookAt(target);
+  if (tilt) {
+    const f = na.subVectors(target, camera.position).normalize(), pitch = Math.asin(Math.max(-1, Math.min(1, -f.y)));
+    const t = Math.max(0.06, Math.min(1.553, pitch + tilt)) - pitch; if (Math.abs(t) < 1e-6) return;
+    const r = nb.copy(XAX).applyQuaternion(camera.quaternion); r.y = 0; if (r.lengthSq() < 1e-9) return; r.normalize();
+    nq.setFromAxisAngle(r, -t); const c0 = nc.copy(camera.position), t0 = target.clone();
+    camera.position.sub(P).applyQuaternion(nq).add(P); target.sub(P).applyQuaternion(nq).add(P);
+    const g = groundAt(camera.position.x, camera.position.z);
+    if (g != null && camera.position.y < (g + 4)*state.ve) { camera.position.copy(c0); target.copy(t0); }
+    camera.lookAt(target);
+  }
+}
+function zoomAbout(A, f){
+  const dist = Math.max(1e-3, camera.position.distanceTo(A));
+  f = Math.max(MIN_D/dist, Math.min(MAX_D/dist, f));
+  camera.position.sub(A).multiplyScalar(f).add(A); target.sub(A).multiplyScalar(f).add(A);
+}
+function navStop(){ nav.inert = null; nav.zoom.left = 0; }
+function startDrag(e, mode){
+  navStop(); fly = null;
+  const A = navPick(e.clientX, e.clientY) || target.clone();
+  nav.drag = {mode, id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, A, t:performance.now(), t0:performance.now(), v:new THREE.Vector3(), yawV:0, tiltV:0, moved:false};
+  if (mode === 'rot') { pivot.position.copy(A); pivot.position.y += 0.5; pivot.scale.setScalar(Math.max(3, camera.position.distanceTo(A)/45)); pivot.visible = true; }
+  if (mode === 'pan') canvas.style.cursor = 'grabbing';
+}
+function startPinch(){
+  const [a, b] = [...nav.touches.values()]; nav.drag = null; navStop(); fly = null;
+  const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+  nav.pinch = {d:Math.hypot(b.x - a.x, b.y - a.y), ang:Math.atan2(b.y - a.y, b.x - a.x), mx, my, A:navPick(mx, my) || target.clone()};
+}
+function pinchMove(){
+  const P = nav.pinch, [a, b] = [...nav.touches.values()]; if (!a || !b) return;
+  const d1 = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+  if (d1 > 10 && P.d > 10) zoomAbout(P.A, P.d/d1);
+  let da = ang - P.ang; if (da > Math.PI) da -= 2*Math.PI; if (da < -Math.PI) da += 2*Math.PI;
+  rotAbout(P.A, da, (my - P.my)*(Math.PI/2)/Math.max(300, canvas.clientHeight));
+  Object.assign(P, {d:d1, ang, mx, my}); needRender = true;
+}
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  canvas.focus({preventScroll:true});
+  if (e.pointerType === 'touch') {
+    nav.touches.set(e.pointerId, {x:e.clientX, y:e.clientY}); try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    if (nav.touches.size === 2) startPinch(); else if (nav.touches.size === 1) startDrag(e, 'pan'); return;
+  }
+  const mode = e.button === 2 || (e.button === 0 && (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey)) ? 'rot' : e.button === 1 ? 'zoom' : e.button === 0 ? 'pan' : null;
+  if (!mode) return; if (e.button === 1) e.preventDefault();
+  startDrag(e, mode); try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch' && nav.touches.has(e.pointerId)) { nav.touches.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (nav.pinch) { pinchMove(); return; } }
+  const dr = nav.drag; if (!dr || dr.id !== e.pointerId) return;
+  const now = performance.now(), dt = Math.max(1, now - dr.t), dx = e.clientX - dr.x, dy = e.clientY - dr.y; dr.t = now; dr.x = e.clientX; dr.y = e.clientY;
+  if (Math.hypot(e.clientX - dr.x0, e.clientY - dr.y0) > 4) dr.moved = true;
+  if (dr.mode === 'pan') { const dv = panTo(e.clientX, e.clientY); if (dv) dr.v.lerp(nb.copy(dv).multiplyScalar(1000/dt), 0.5); }
+  else if (dr.mode === 'rot') {
+    const yaw = -dx*Math.PI/Math.max(300, canvas.clientWidth)*1.2, tilt = dy*(Math.PI/2)/Math.max(300, canvas.clientHeight);
+    rotAbout(dr.A, yaw, tilt); dr.yawV = dr.yawV*0.5 + 0.5*yaw*1000/dt; dr.tiltV = dr.tiltV*0.5 + 0.5*tilt*1000/dt;
+  } else { nav.zoom.A = dr.A; nav.zoom.t = now; nav.zoom.left = Math.max(-2.5, Math.min(2.5, nav.zoom.left + dy*0.006)); }
+  needRender = true;
+});
+function endDrag(e){
+  if (e.pointerType === 'touch') {
+    nav.touches.delete(e.pointerId);
+    if (nav.pinch) { if (nav.touches.size < 2) { nav.pinch = null; nav.drag = null; const rest = [...nav.touches]; if (rest.length === 1) startDrag({pointerId:rest[0][0], clientX:rest[0][1].x, clientY:rest[0][1].y}, 'pan'); } return; }
+  }
+  const dr = nav.drag; if (!dr || dr.id !== e.pointerId) return;
+  nav.drag = null; pivot.visible = false; canvas.style.cursor = '';
+  if (!dr.moved && performance.now() - dr.t0 < 500 && dr.mode === 'pan') { showInfo(e.clientX, e.clientY); return; }
+  if (performance.now() - dr.t < 90) {
+    if (dr.mode === 'pan' && dr.v.length() > 1) nav.inert = {kind:'pan', v:dr.v.clone()};
+    else if (dr.mode === 'rot' && (Math.abs(dr.yawV) > 0.08 || Math.abs(dr.tiltV) > 0.08)) nav.inert = {kind:'rot', P:dr.A, yaw:dr.yawV, tilt:dr.tiltV};
+  }
+  needRender = true;
+}
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+$('#view').addEventListener('wheel', e => {
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY*33 : e.deltaMode === 2 ? e.deltaY*400 : e.deltaY;
+  const now = performance.now(), Z = nav.zoom;
+  if (!Z.A || now - Z.t > 260 || Math.hypot(e.clientX - Z.x, e.clientY - Z.y) > 6) { Z.A = navPick(e.clientX, e.clientY) || target.clone(); Z.x = e.clientX; Z.y = e.clientY; }
+  Z.t = now; fly = null; nav.inert = null;
+  Z.left = Math.max(-2.5, Math.min(2.5, Z.left + dy*(e.ctrlKey ? 0.01 : 0.0018)));
+  needRender = true;
+}, {passive:false});
+canvas.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e','+','-','=','pageup','pagedown'].includes(k)) { nav.keys.add(k); e.preventDefault(); needRender = true; } });
+canvas.addEventListener('keyup', e => nav.keys.delete(e.key.toLowerCase()));
+canvas.addEventListener('blur', () => nav.keys.clear());
+function navStep(dt){
+  let moved = false;
+  if (nav.zoom.left) { const st = nav.zoom.left*Math.min(1, dt*9); nav.zoom.left -= st; if (Math.abs(nav.zoom.left) < 1e-3) nav.zoom.left = 0;
+    zoomAbout(nav.zoom.A || target, Math.exp(st)); moved = true; }
+  if (nav.inert) { const I = nav.inert, k = Math.exp(-dt*5);
+    if (I.kind === 'pan') { const dv = na.copy(I.v).multiplyScalar(dt); camera.position.add(dv); target.add(dv); I.v.multiplyScalar(k); if (I.v.length() < 1) nav.inert = null; }
+    else { rotAbout(I.P, I.yaw*dt, I.tilt*dt); I.yaw *= k; I.tilt *= k; if (Math.abs(I.yaw) < 0.02 && Math.abs(I.tilt) < 0.02) nav.inert = null; }
+    moved = true; }
+  if (nav.keys.size) {
+    const dist = camera.position.distanceTo(target), sp = dist*0.9*dt;
+    const f = na.subVectors(target, camera.position); f.y = 0; f.normalize(); const r = nb.crossVectors(f, UP).normalize();
+    const K = nav.keys, mv = nc.set(0, 0, 0);
+    if (K.has('arrowup') || K.has('w')) mv.addScaledVector(f, sp); if (K.has('arrowdown') || K.has('s')) mv.addScaledVector(f, -sp);
+    if (K.has('arrowright') || K.has('d')) mv.addScaledVector(r, sp); if (K.has('arrowleft') || K.has('a')) mv.addScaledVector(r, -sp);
+    camera.position.add(mv); target.add(mv);
+    if (K.has('q')) rotAbout(target, dt*0.9, 0); if (K.has('e')) rotAbout(target, -dt*0.9, 0);
+    if (K.has('pageup')) rotAbout(target, 0, -dt*0.7); if (K.has('pagedown')) rotAbout(target, 0, dt*0.7);
+    if (K.has('+') || K.has('=')) zoomAbout(target, Math.exp(-dt*1.4)); if (K.has('-')) zoomAbout(target, Math.exp(dt*1.4));
+    moved = true;
+  }
+  if (fly) { const t = Math.min(1, (performance.now() - fly.t0)/fly.dur), e2 = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e2); target.lerpVectors(fly.q0, fly.q1, e2); if (t >= 1) fly = null; moved = true; }
+  if (moved) { clampCam(); camera.lookAt(target); }
+  return moved;
+}
+function viewPose(v){   // v: {x, y (local, north up), d, az (deg from north, camera bearing), el (deg)}
+  const g = groundAt(v.x, -v.y); const ty = ((g == null ? 0 : Math.max(g, waterZ(0))))*state.ve;
+  const q = new THREE.Vector3(v.x, ty, -v.y), az = v.az*Math.PI/180, el = v.el*Math.PI/180;
+  const p = new THREE.Vector3(q.x + v.d*Math.cos(el)*Math.sin(az), q.y + v.d*Math.sin(el), q.z - v.d*Math.cos(el)*Math.cos(az));
+  return {p, q};
+}
+function goView(v, instant){
+  const {p, q} = viewPose(v);
+  if (instant) { camera.position.copy(p); target.copy(q); camera.lookAt(target); }
+  else fly = {p0:camera.position.clone(), q0:target.clone(), p1:p, q1:q, t0:performance.now(), dur:1400};
+  navStop(); needRender = true;
+}
+
+// ---------- lines and labels ----------
+let wsLine = null, strLines = null;
+function ribbon(pts, width, color, opacity, lift){   // pts: [[x, y(north), z]] local
+  const n = pts.length, pos = new Float32Array(n*2*3), idx = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i-1)], b = pts[Math.min(n-1, i+1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const ox = -dy*width/2, oy = dx*width/2, z = pts[i][2] + lift;
+    pos.set([pts[i][0] + ox, z, -(pts[i][1] + oy), pts[i][0] - ox, z, -(pts[i][1] - oy)], i*6);
+    if (i < n-1) idx.push(2*i, 2*i+1, 2*i+2, 2*i+1, 2*i+3, 2*i+2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.MeshBasicMaterial({color, transparent:opacity < 1, opacity, side:THREE.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4});
+  const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 8; return mesh;
+}
+function buildLines(){
+  wsLine = new THREE.Group();
+  for (const ring of S.layers.watershed) wsLine.add(ribbon(ring, 7, 0xc0392b, 0.95, 1.2));
+  world.add(wsLine);
+  strLines = new THREE.Group();
+  for (const l of S.layers.streams) strLines.add(ribbon(l, 3, 0x1f63b0, 0.9, 0.6));
+  world.add(strLines);
+}
+const labs = [];
+function addLab(text, x, y, z, cls){ const el = document.createElement('div'); el.className = 'lab ' + (cls || ''); el.textContent = text; $('#labs').appendChild(el); labs.push({el, x, y, z, cls}); }
+function buildLabels(){
+  for (const l of S.layers.labels) addLab(l.t, l.x, l.y, l.z, l.c);
+  for (const s of S.layers.sites) addLab(s.t, s.x, s.y, s.z, 'site');
+}
+const pv = new THREE.Vector3();
+let labTick = 0;
+function placeLabels(){
+  const w = canvas.clientWidth, h = canvas.clientHeight, now = performance.now(), occl = now - labTick > 250;
+  if (occl) labTick = now;
+  for (const L of labs) {
+    const show = L.cls === 'site' ? state.sites : state.lab;
+    if (!show) { L.el.style.display = 'none'; continue; }
+    const gz = L.cls === 'site' ? Math.max(L.z, waterZ(state.level)) : L.z;
+    pv.set(L.x, (gz + (L.cls === 'site' ? 2 : 6))*state.ve, -L.y);
+    const dcam = pv.distanceTo(camera.position);
+    if (L.cls === 'site' && dcam > 7000) { L.el.style.display = 'none'; continue; }
+    if (L.cls === 'water' && dcam > 7500) { L.el.style.display = 'none'; continue; }
+    if (L.cls && L.cls.startsWith('feat') && dcam > 3500) { L.el.style.display = 'none'; continue; }
+    if (L.cls === 'site') L.el.classList.toggle('dot', dcam > 1700);
+    pv.project(camera);
+    if (pv.z > 1 || pv.x < -1.1 || pv.x > 1.1 || pv.y < -1.1 || pv.y > 1.1) { L.el.style.display = 'none'; continue; }
+    if (occl) {   // hidden behind terrain?
+      const o = camera.position, tx = L.x, ty = (gz + 6)*state.ve, tz = -L.y; let hid = false;
+      for (let k = 1; k < 24; k++) { const f = k/24, x = o.x + (tx - o.x)*f, y = o.y + (ty - o.y)*f, z = o.z + (tz - o.z)*f; const g = groundAt(x, z); if (g != null && g*state.ve > y + 2) { hid = true; break; } }
+      L.hid = hid;
+    }
+    if (L.hid) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = '';
+    L.el.style.transform = `translate(${((pv.x + 1)/2*w).toFixed(1)}px, ${((1 - pv.y)/2*h).toFixed(1)}px) translate(-50%, -100%)`;
+  }
+}
+
+// ---------- info on click ----------
+function fmtZ(m){ return `${f1(m*FT)} ft (${f1(m)} m)`; }
+function nearestTree(x, z){
+  const t = tileAt(x, z); if (!t || !t.fine || !t.fine.treeRec) return null;
+  const R = t.fine.treeRec; let best = -1, bd = 1e9;
+  for (let i = 0; i < R.x.length; i++) { const d = Math.hypot(R.x[i] - x, R.z[i] - z); if (d < R.r[i] + 0.5 && d < bd) { bd = d; best = i; } }
+  return best < 0 ? null : {h:R.h[best], r:R.r[best], ty:R.ty[best]};
+}
+function showInfo(px, py){
+  const R = rayAt(px, py), p = hitGround(R, true); if (!p) { $('#info').hidden = true; return; }
+  const x = p.x, z = p.z, g = groundAt(x, z), a = attrAt(x, z); if (g == null || !a) return;
+  const [lc, fs, fl] = a, rows = [];
+  const w0 = waterZ(0), inWs = fl & 1;
+  let title;
+  if (fs === 0 && lc !== 2) { title = (fl & 16) ? 'Quonochontaug Pond' : 'Open water';
+    rows.push(['Depth at high tide', fmtZ(Math.max(0, w0 - g))]); }
+  else if (fs === 0) { title = 'Salt marsh'; rows.push(['Ground', fmtZ(g) + ' above NAVD88']); rows.push(['Water over it at high tide', fmtZ(Math.max(0, w0 - g))]); }
+  else { title = (S.lc[lc] || {}).name || 'Land'; rows.push(['Ground', fmtZ(g) + ' above NAVD88']); }
+  const tr = state.canopy === 'crowns' ? nearestTree(x, z) : null;
+  if (tr) { title = tr.ty ? 'Evergreen tree' : 'Deciduous tree'; rows.push(['Tree height', `${f0(tr.h*FT)} ft (${f1(tr.h)} m)`]); rows.push(['Crown width', `${f0(2*tr.r*FT)} ft (${f1(2*tr.r)} m)`]); }
+  if (fs !== 0 && lc && !tr) rows.push(['Land cover', (S.lc[lc] || {}).name || '–']);
+  rows.push(['Watershed', inWs ? 'Drains to the pond' : (fs === 0 ? '–' : 'Outside the pond’s watershed')]);
+  const st = S.water.steps;
+  rows.push(['Sea-level rise', fs === 0 ? 'Under water at today’s high tide' : fs === 255 ? 'Stays dry up to +3 ft (NOAA)' : `Floods at +${st[fs]} ft above today’s high tide (NOAA)`]);
+  const eel = [[1,'2012'],[2,'2016'],[3,'2021']].filter(([b]) => fl & (1 << b)).map(v => v[1]);
+  if (eel.length) rows.push(['Eelgrass mapped', eel.join(', ')]);
+  $('#infob').innerHTML = `<h3>${title}</h3><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+  $('#info').hidden = false;
+}
+$('#info .x').addEventListener('click', () => { $('#info').hidden = true; });
+
+// ---------- legend ----------
+function legend(){
+  const L = [];
+  if (state.mode === 'lc') L.push(`<div class="t">Land cover</div><div class="g">${S.lc.map((c, i) => i && c ? `<span class="sw" style="background:${c.color}"></span><span>${c.name}</span>` : '').join('')}</div>`);
+  if (state.mode === 'relief') L.push(`<div class="t">Depth below today's high tide</div><div class="ramp" style="background:linear-gradient(90deg,#b3e0ed,#4599c7,#12407a)"></div><div class="rl"><span>0</span><span>8 ft</span><span>16 ft</span></div>
+    <div class="t" style="margin-top:6px">Ground height</div><div class="ramp" style="background:linear-gradient(90deg,#b3cc99,#dbd9a8,#c7a880,#9e856b)"></div><div class="rl"><span>0</span><span>75 ft</span><span>150 ft</span></div>`);
+  if (state.level > 0) L.push(`<div class="g" style="margin-top:4px"><span class="sw" style="background:#2978db"></span><span>Land under water at +${S.water.steps[state.level]} ft (NOAA)</span></div>`);
+  if (state.eel) L.push(`<div class="g" style="margin-top:4px"><span class="sw" style="background:#1a9e5c"></span><span>Eelgrass, ${state.eely} (RIGIS)</span></div>`);
+  if (state.lst) L.push(`<div class="t" style="margin-top:6px">${state.lsty === 's' ? 'Summer' : 'Winter'} water temperature: average difference from the open-water interior, Landsat 1984–2026</div><div class="ramp" style="background:linear-gradient(90deg,#2a78d6,#f2f2f2,#e34948)"></div><div class="rl"><span>colder</span><span>warmer</span></div><div class="rl"><span>Grey: shoreline pixels, masked (Landsat thermal pixels are 100–120 m)</span></div>`);
+  if (state.ws) L.push(`<div class="g" style="margin-top:4px"><span class="sw" style="background:#c0392b"></span><span>Watershed line (lidar)</span></div>`);
+  $('#leg').innerHTML = L.join('');
+}
+
+// ---------- controls ----------
+function seg(el, items, key, onset){
+  el.innerHTML = '';
+  for (const [k, lab] of items) { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.dataset.k = k;
+    b.setAttribute('aria-pressed', String(state[key] === k)); b.addEventListener('click', () => { const prev = state[key]; state[key] = k; [...el.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); onset(k, prev); updateUrl(); needRender = true; }); el.appendChild(b); }
+}
+function setLevelText(){
+  const st = S.water.steps[state.level], s = S.stats.flood[state.level];
+  $('#lvlv').textContent = state.level === 0 ? 'Today’s high tide (MHHW)' : `+${st} ft above today’s high tide`;
+  $('#lvls').textContent = state.level === 0 ? `Mean higher high water: ${f1(waterZ(0)*FT)} ft above NAVD88 at the pond.`
+    : `${f0(s.ws_acres)} acres of land in the watershed under water, ${f0(s.scene_acres)} in the whole view; water reaches ${f0(s.buildings)} building${s.buildings === 1 ? '' : 's'}.`;
+}
+function updateUrl(){
+  if (EMBED) return;
+  const p = new URLSearchParams(); if (state.mode !== 'naip') p.set('mode', state.mode); if (state.canopy !== 'crowns') p.set('trees', state.canopy);
+  if (state.level) p.set('level', S.water.steps[state.level]); if (state.ve !== 2) p.set('ve', state.ve);
+  try { history.replaceState(null, '', p.toString() ? '?' + p : location.pathname); } catch (e) {}
+}
+function setVE(v, prev){
+  const k = v/(prev || state.ve); state.ve = v; world.scale.y = v;
+  camera.position.y *= k; target.y *= k; clampCam(); camera.lookAt(target);
+  for (const t of tiles.values()) t.cy = t.zm*v;
+}
+function setLevel(i){
+  state.level = i; $('#lvl').value = i; syncUniforms(); setLevelText();
+  const z = waterZ(i);
+  world.traverse(o => { if (o.userData && o.userData.isWater) o.position.y = z; });
+  legend(); updateUrl(); needRender = true;
+  if (window.parent !== window) try { window.parent.postMessage({psi:1, level:S.water.steps[i]}, '*'); } catch (e) {}
+}
+function initControls(){
+  seg($('#look'), MODES, 'mode', () => { syncUniforms(); legend(); });
+  seg($('#can'), [['crowns','3D crowns'],['points','Lidar points'],['off','Off']], 'canopy', () => { for (const t of tiles.values()) applyCanopy(t); });
+  seg($('#ve'), [[1,'1×'],[2,'2×'],[3,'3×'],[5,'5×']], 've', (v, prev) => setVE(+v, +prev));
+  const vb = $('#views');
+  let vg = null;
+  for (const v of S.views) {
+    if (v.g && v.g !== vg) { const h = document.createElement('div'); h.className = 'vg'; h.textContent = v.g; vb.appendChild(h); vg = v.g; }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = v.name; b.addEventListener('click', () => goView(v)); vb.appendChild(b); }
+  $('#lvl').addEventListener('input', e => setLevel(+e.target.value));
+  const chk = (id, key, fn) => { const el = $(id); el.checked = state[key]; el.addEventListener('change', () => { state[key] = el.checked; fn && fn(); syncUniforms(); legend(); needRender = true; }); };
+  chk('#L-ws', 'ws', () => { wsLine.visible = state.ws; });
+  chk('#L-dim', 'dim'); chk('#L-eel', 'eel'); chk('#L-lst', 'lst'); chk('#L-sites', 'sites'); chk('#L-lab', 'lab');
+  chk('#L-str', 'str', () => { strLines.visible = state.str; });
+  $('#eely').addEventListener('change', e => { state.eely = e.target.value; if (!state.eel) { state.eel = true; $('#L-eel').checked = true; } syncUniforms(); legend(); needRender = true; });
+  $('#lsty').addEventListener('change', e => { state.lsty = e.target.value; if (!state.lst) { state.lst = true; $('#L-lst').checked = true; } syncUniforms(); legend(); needRender = true; });
+  $('#ctlx').addEventListener('click', () => { const c = $('#ctl').classList.toggle('closed'); $('#ctlx').textContent = c ? 'Show controls' : 'Hide'; $('#ctlx').setAttribute('aria-expanded', String(!c)); });
+  if (MOBILE || (EMBED && window.innerWidth < 760)) { $('#ctl').classList.add('closed'); $('#ctlx').textContent = 'Show controls'; $('#ctlx').setAttribute('aria-expanded', 'false'); }
+  $('#aboutb').addEventListener('click', () => $('#about').classList.add('on'));
+  $('#srcl').addEventListener('click', e => { e.preventDefault(); $('#about').classList.add('on'); });
+  $('#about').addEventListener('click', e => { if (e.target.id === 'about' || e.target.classList.contains('abx')) $('#about').classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#about').classList.remove('on'); $('#info').hidden = true; } });
+  $('#aboutc').innerHTML = S.about + '<p><button class="btn abx" type="button">Close</button></p>';
+  setLevelText(); legend();
+}
+// messages from the pond tool's 3D tab
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || d.psi !== 1 || !S) return;
+  if (d.view) { const v = S.views.find(x => x.id === d.view); if (v) goView(v); }
+  if (d.mode && MODES.some(m => m[0] === d.mode)) { const b = $(`#look button[data-k="${d.mode}"]`); if (b) b.click(); }
+  if (d.level != null) { const i = S.water.steps.indexOf(+d.level); if (i >= 0) setLevel(i); }
+});
+
+// ---------- frame loop ----------
+function resize(){ const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/Math.max(1, h); camera.updateProjectionMatrix(); needRender = true; }
+window.addEventListener('resize', resize);
+let last = performance.now(), streamT = 0, idle = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  const moved = navStep(dt);
+  if (moved) needRender = true;
+  if (now - streamT > (moved ? 350 : 150)) { streamT = now; stream(); }
+  if (!needRender && idle++ % 30) return;
+  needRender = false;
+  renderer.render(scene, camera);
+  placeLabels();
+  const loading = [...tiles.values()].filter(t => t.loading).length;
+  $('#load').classList.toggle('done', loading === 0);
+  if (loading) $('#load').textContent = `Loading detail for ${loading} area${loading > 1 ? 's' : ''}…`;
+}
+
+// ---------- start ----------
+(async function start(){
+  try {
+    S = await (await fetch('data/scene.json')).json();
+  } catch (e) { fail('<b>The 3D data did not load.</b><br>Open this page from its web address, not from a file on disk.'); return; }
+  [CX, CY] = S.origin; GX0 = S.grid.x0; GY0 = S.grid.y0; TS = S.grid.tile; GX1 = GX0 + S.grid.nx*TS; GY1 = GY0 + S.grid.ny*TS;
+  ZOFF = S.zenc.off; ZSC = S.zenc.scale; PAL = S.lc.map(c => c ? c.color : '#000000');
+  if (qs.get('mode') && MODES.some(m => m[0] === qs.get('mode'))) state.mode = qs.get('mode');
+  if (['crowns','points','off'].includes(qs.get('trees'))) state.canopy = qs.get('trees');
+  if (qs.get('level')) { const i = S.water.steps.indexOf(+qs.get('level')); if (i >= 0) state.level = i; }
+  if (qs.get('ve') && [1,2,3,5].includes(+qs.get('ve'))) state.ve = +qs.get('ve');
+  world.scale.y = state.ve;
+  try { await loadOverview(); }
+  catch (e) { fail(e.message === 'gzip' ? '<b>This browser cannot unpack the 3D data.</b><br>Please update it (Chrome, Edge, Firefox or Safari from 2023 on).' : '<b>The 3D data did not load.</b><br>' + e.message); return; }
+  for (const t of S.tiles) {
+    t.has = !!t.g; const o = tileOrigin(t); t.cx = o.x0 + TS/2; t.cz = o.z0 + TS/2; t.cy = t.zm*state.ve;
+    tiles.set(t.k, t); buildCoarse(t);
+  }
+  buildLines(); buildLabels(); initControls(); syncUniforms();
+  const v0 = S.views.find(v => v.id === (qs.get('view') || 'overview')) || S.views[0];
+  resize(); goView(v0, true);
+  $('#vtxt').textContent = '';
+  if (state.level) setLevel(state.level);
+  requestAnimationFrame(frame);
+  if (window.parent !== window) try { window.parent.postMessage({psi:1, ready:true}, '*'); } catch (e) {}
+})();
+</script>
+</body>
+</html>

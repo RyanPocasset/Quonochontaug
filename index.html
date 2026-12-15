@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quonochontaug Pond: water, algae, depth and shoreline">
 <meta property="og:description" content="Interactive map and analysis of Quonochontaug Pond, Rhode Island: water testing, algae, Landsat surface temperature since 1984, depth, eelgrass, shoreline and the Quonochontaug Brook inlet. Produced by PPLT AGIKS, Pocasset Pokanoket Land Trust.">
-<meta property="og:url" content="https://ryanpocasset.github.io/QuonochontaugPond/">
-<meta property="og:image" content="https://ryanpocasset.github.io/QuonochontaugPond/preview.jpg">
+<meta property="og:url" content="https://ryanpocasset.github.io/Quonochontaug/">
+<meta property="og:image" content="https://ryanpocasset.github.io/Quonochontaug/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Map of Quonochontaug Pond showing water depth, eelgrass and monitoring sites">
@@ -50,6 +50,7 @@ input[type=range]{width:100%}
 select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ctl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .vgh{width:100%;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px}
 .seg button,.tabs button,.fsec button.sbtn{font:500 12.5px var(--f-body);padding:5px 9px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .sbtn[aria-pressed="true"]{background:var(--ink)!important;color:var(--panel)!important}
@@ -116,6 +117,13 @@ table.t tr.br td{color:var(--water)}
 #tt b{font-weight:600}
 #map{height:100%;background:var(--mapbg)}
 #mapwrap{position:relative;height:100%;min-width:0}
+#psi{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1100;background:#cfdbe0}
+#psi[hidden]{display:none}
+.lead3d{margin:0 0 8px;font-size:13.5px}
+#psiflood table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+#psiflood th,#psiflood td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--rule)}
+#psiflood th:first-child,#psiflood td:first-child{text-align:left}
+#psiflood tr.on td{font-weight:600;color:var(--water)}
 .maptools{position:absolute;top:10px;left:52px;z-index:1200;display:flex;gap:6px}
 .maptools button{font:600 12.5px var(--f-body);padding:6px 10px;border-radius:6px;border:1px solid rgba(0,0,0,.3);background:#fff;color:#1c2620;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .app.collapsed{grid-template-columns:1fr}
@@ -145,11 +153,12 @@ table.t tr.br td{color:var(--water)}
 <aside id="side">
   <header>
     <h1>Quonochontaug Pond: water, algae, depth and shoreline</h1>
-    <div class="sub">Pond water testing 2006–2024 (URI Watershed Watch with the Salt Ponds Coalition), Landsat surface temperature 1984–2026, NOAA NCEI bathymetry, NRCS subaqueous soils, and RIGIS eelgrass and shoreline mapping. Base image: NAIP, 3 August 2025.</div>
+    <div class="sub">Pond water testing 2006–2024 (URI Watershed Watch with the Salt Ponds Coalition), Landsat surface temperature 1984–2026, NOAA NCEI bathymetry, NRCS subaqueous soils, and RIGIS eelgrass and shoreline mapping. Base image: NAIP, 3 August 2025. 3D tab: USGS 2022 lidar and NOAA sea-level rise.</div>
     <div class="credit">Produced by <b>PPLT AGIKS</b>, Pocasset Pokanoket Land Trust</div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Panel sections">
     <button type="button" role="tab" id="tb-map" aria-selected="true" aria-controls="tab-map">Map</button>
+    <button type="button" role="tab" id="tb-3d" aria-selected="false" aria-controls="tab-3d">3D</button>
     <button type="button" role="tab" id="tb-findings" aria-selected="false" aria-controls="tab-findings">Findings</button>
     <button type="button" role="tab" id="tb-sources" aria-selected="false" aria-controls="tab-sources">Sources</button>
   </nav>
@@ -169,6 +178,30 @@ table.t tr.br td{color:var(--water)}
     <div id="groups"></div>
   </div>
 
+  <div id="tab-3d" role="tabpanel" aria-labelledby="tb-3d" hidden style="flex-direction:column;gap:14px">
+    <section aria-labelledby="h-3d">
+      <h2 id="h-3d">The watershed in 3D</h2>
+      <p class="lead3d" id="lead3d">The pond floor, the shore and barrier, every tree 5 m (16 ft) and taller, and NOAA sea-level rise, built from 2022 lidar for the whole area that drains to the pond.</p>
+      <div class="stats" id="psistats"></div>
+    </section>
+    <section aria-labelledby="h-3dlvl">
+      <h2 id="h-3dlvl">Sea-level rise</h2>
+      <div class="note"><p>Raise the water from today's high tide (mean higher high water) in half-foot steps with the slider in the 3D view, or jump to a level here. Flooding is NOAA's mapping of high tide connected to the ocean, without storms or waves.</p></div>
+      <div class="seg" role="group" aria-label="Water level in the 3D view" id="psilvl"></div>
+      <div id="psiflood"></div>
+    </section>
+    <section aria-labelledby="h-3dgo">
+      <h2 id="h-3dgo">Go to</h2>
+      <div class="seg" role="group" aria-labelledby="h-3dgo" id="psiviews"></div>
+      <div class="note"><p>Drag to move, right-drag or Ctrl-drag to turn, scroll or pinch to zoom, and click the ground or a tree for details. The controls on the view switch the colours (summer photo, leaf-off photo, land cover, relief and depth), the trees and the layers.</p>
+      <p><a href="psi/index.html" target="_blank" rel="noopener">Open the 3D view on its own page</a></p></div>
+    </section>
+    <section aria-labelledby="h-3dsrc">
+      <h2 id="h-3dsrc">About the model</h2>
+      <div class="note"><p><b>PPLT AGIKS-psi</b> (point-cloud structure and inventory) from the USGS 3DEP 2022 Rhode Island lidar, NOAA NCEI CUDEM topobathy under the water, USDA NAIP (11 July 2023) and RIGIS orthophotography (March 2026). The watershed line follows the land surface; groundwater can reach the pond from farther north. Trees, leaf type and land cover come from remote sensing and are not field-checked. The Sources tab lists every source and the method.</p></div>
+    </section>
+  </div>
+
   <div id="tab-findings" role="tabpanel" aria-labelledby="tb-findings" hidden style="flex-direction:column;gap:12px">
     <p class="lead" id="lead"></p>
     <div id="findings"></div>
@@ -178,7 +211,7 @@ table.t tr.br td{color:var(--water)}
     <div id="sources"></div>
   </div>
 </aside>
-<div id="mapwrap"><div id="map" role="region" aria-label="Map of Quonochontaug Pond"></div><div class="maptools"><button id="tgl" type="button" aria-controls="side" aria-expanded="true">Hide panel</button></div></div>
+<div id="mapwrap"><div id="map" role="region" aria-label="Map of Quonochontaug Pond"></div><iframe id="psi" title="3D view of the Quonochontaug Pond watershed (PPLT AGIKS-psi)" hidden allow="fullscreen"></iframe><div class="maptools"><button id="tgl" type="button" aria-controls="side" aria-expanded="true">Hide panel</button></div></div>
 </div>
 <div id="tt" role="tooltip"></div>
 <script src="lib/leaflet.js"></script>
@@ -208,8 +241,25 @@ tgl.addEventListener('click',()=>setPanel(app.classList.contains('collapsed')));
 setPanel(!window.matchMedia('(max-width:820px)').matches);
 
 /* tabs */
-const TABS=['map','findings','sources'];
-function setTab(t){TABS.forEach(k=>{const b=document.getElementById('tb-'+k),p=document.getElementById('tab-'+k);const on=k===t;b.setAttribute('aria-selected',on);p.hidden=!on;p.style.display=on?'flex':'none';});}
+const TABS=['map','3d','findings','sources'];
+function setTab(t){TABS.forEach(k=>{const b=document.getElementById('tb-'+k),p=document.getElementById('tab-'+k);const on=k===t;b.setAttribute('aria-selected',on);p.hidden=!on;p.style.display=on?'flex':'none';});
+  if(t==='3d')open3d();else{const fr=document.getElementById('psi');fr.hidden=true;}}
+/* 3D view (PPLT AGIKS-psi): loads only when its tab opens */
+let psiS=null,psiLvl=0;const psiFr=document.getElementById('psi');
+function psiPost(m){try{psiFr.contentWindow.postMessage(Object.assign({psi:1},m),'*');}catch(e){}}
+function open3d(){psiFr.hidden=false;if(!psiFr.getAttribute('src'))psiFr.setAttribute('src','psi/index.html?embed=1');if(!psiS)fetch('psi/data/scene.json').then(r=>r.json()).then(S=>{psiS=S;psiPanel();}).catch(()=>{});}
+function psiFloodTable(){const S=psiS,st=S.water.steps,fl=S.stats.flood;
+  document.getElementById('psiflood').innerHTML=`<table><thead><tr><th scope="col">Water level</th><th scope="col">Land under water in the watershed</th><th scope="col">Buildings reached</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${i===psiLvl?'on':''}"><td>${i?'+'+s+' ft':'Today'}</td><td>${f0(fl[i].ws_acres)} ac</td><td>${f0(fl[i].buildings)}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:6px">Acres count watershed land that stays dry at today's high tide and floods at that level (NOAA). Buildings are roofs found in the lidar across the whole 3D view, counted once water covers a tenth of one.</p>`;}
+function psiPanel(){const S=psiS,s=S.stats;
+  document.getElementById('psistats').innerHTML=[['Watershed, with the pond',f0(s.ws_acres)+' acres'],['Land in the watershed',f0(s.ws_land_acres)+' acres'],['Trees 5 m (16 ft) and taller',f0(s.trees_ws)],['Tallest tree',f0(s.tallest_ft)+' ft ('+f1(s.tallest_m)+' m)'],['Tree canopy on the land',pct(s.canopy_share)],['Roofs and pavement on the land',pct(s.dev_share)],['Deepest water at high tide',f1(s.deep_ft)+' ft ('+f1(s.deep_m)+' m)']].map(([a,b])=>`<div>${a}</div><div class="v">${b}</div>`).join('');
+  const lv=document.getElementById('psilvl');lv.innerHTML='';
+  S.water.steps.forEach((x,i)=>{if(i%2)return;const b=document.createElement('button');b.type='button';b.textContent=i?'+'+x+' ft':'Today';b.setAttribute('aria-pressed',String(i===psiLvl));
+    b.addEventListener('click',()=>{psiLvl=i;[...lv.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));psiPost({level:x});psiFloodTable();});lv.appendChild(b);});
+  const vw=document.getElementById('psiviews');vw.innerHTML='';
+  let vg=null;S.views.forEach(v=>{if(v.g&&v.g!==vg){const h=document.createElement('div');h.className='vgh';h.textContent=v.g;vw.appendChild(h);vg=v.g;}const b=document.createElement('button');b.type='button';b.textContent=v.name;b.addEventListener('click',()=>psiPost({view:v.id}));vw.appendChild(b);});
+  psiFloodTable();}
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.psi!==1||!psiS||e.source!==psiFr.contentWindow)return;
+  if(d.level!=null){const i=psiS.water.steps.indexOf(+d.level);if(i>=0&&i!==psiLvl){psiLvl=i;[...document.getElementById('psilvl').children].forEach((c,k)=>c.setAttribute('aria-pressed',String(k*2===i)));psiFloodTable();}}});
 TABS.forEach(k=>document.getElementById('tb-'+k).addEventListener('click',()=>{setTab(k);try{history.replaceState(null,'','#'+k);}catch(e){}}));
 
 /* base imagery: overview always, 1.2 m tiles from zoom 15 */
@@ -520,6 +570,7 @@ function storyOff(){if(!active)return;active.added.forEach(k=>{if(checks[k])chec
 /* ---------- sources ---------- */
 const SRC=[
  ['Water quality',[['URI Watershed Watch: monitoring data, 1988–2024 CSV files and site list','https://web.uri.edu/watershedwatch/data/historic-data/csv-data-files/'],['Salt Ponds Coalition: Quonochontaug Pond','https://saltpondscoalition.org/quonochontaug-pond/'],['URI Watershed Watch site summary, Judge’s Rock Buoy (WPWA)','https://www.wpwa.org/waterdata/SaltPonds/9240.PDF'],['RI Water Quality Regulations, 250-RICR-150-05-1','https://rules.sos.ri.gov/Regulations/part/250-150-05-1'],['RIDEM 2022 assessment, RI0010043E-07 (EPA How’s My Waterway)','https://mywaterway.epa.gov/waterbody-report/RIDEM/RI0010043E-07/2022/'],['RIGIS estuaries with RIDEM assessment fields','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/HYDRO_Estuary_24K/FeatureServer'],['RIDEM shellfish growing areas, 2024 (RIGIS)','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/ENV_ShellfishRestriction_2024_spf/FeatureServer'],['EPA Water Quality Portal: NCCA 2015 and EMAP 2000 sites','https://www.waterqualitydata.us/'],['Nitrogen loads by pond, RIDEM figures (ecoRI, via Progressive Charlestown)','https://www.progressive-charlestown.com/2018/07/hard-choices.html'],['Bricker and others, 2003: ASSETS eutrophication thresholds','https://tranxfer.natureserve.org/download/USGS-NRMP/RecordSet5_2011-09-15/Proto230_Ecol_Modelling_assets.pdf']]],
+ ['3D view (PPLT AGIKS-psi)',[['USGS 3DEP lidar, Rhode Island statewide 2022 (QL1, flown March 2022)','https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/RI_Statewide_D22/'],['USGS 1-meter DEM from the same lidar','https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/1m/Projects/RI_Statewide_D22/'],['NOAA NCEI CUDEM 1/9 arc-second topobathy (NOAA Digital Coast)','https://coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_2014_8483/'],['NOAA Office for Coastal Management sea level rise data: depth rasters, 0 to 3 ft above MHHW','https://coast.noaa.gov/slrdata/'],['NOAA sea level rise inundation mapping methods','https://coast.noaa.gov/data/digitalcoast/pdf/slr-inundation-methods.pdf'],['USDA NAIP 2023, 11 July 2023 (Microsoft Planetary Computer)','https://planetarycomputer.microsoft.com/dataset/naip'],['RIGIS orthophotography, March 2026 (URI EDC)','https://maps.edc.uri.edu/rigis/rest/services/IMG/RI_202603_RGB_3in_web/ImageServer'],['RIGIS freshwater rivers and streams, 1:5,000','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/HYDRO_Streams_5K_spf/FeatureServer'],['USGS SIR 2006–5271: hydrogeology and simulated ground-water flow in the Salt Pond region','https://pubs.usgs.gov/sir/2006/5271/'],['USGS GNIS place names (The National Map Gazetteer)','https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer']]],
  ['Imagery and temperature',[['Landsat Collection 2 Level-2 surface temperature (Microsoft Planetary Computer)','https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2'],['Sentinel-2 Level-2A (Microsoft Planetary Computer)','https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a'],['NAIP 2025 aerial imagery (Microsoft Planetary Computer)','https://planetarycomputer.microsoft.com/dataset/naip'],['NOAA tidal datums, Newport 8452660','https://tidesandcurrents.noaa.gov/datums.html?id=8452660']]],
  ['Depth, bottom and shoreline',[['NOAA NCEI CUDEM 1/9 arc-second topobathy (tile n41.50 w71.75, 2018)','https://coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_2014_8483/'],['NRCS subaqueous soils (RIGIS)','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/SOIL_Soils_Subaqueous_spf/FeatureServer'],['RIGIS eelgrass mapping 2012, 2016, 2021','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/SAV_2021/FeatureServer'],['NOAA Continually Updated Shoreline Product, 2022 (RIGIS)','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/HYDRO_CUSP_Shoreline_2022/FeatureServer'],['South Coast estuarine habitat (RIGIS)','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/HYDRO_South_Coast_Estuarine_Habitat_spf/FeatureServer'],['Coastal barriers (RIGIS)','https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/HYDRO_Coastal_Barriers_spf/FeatureServer'],['Gallegos, 1994: eelgrass needs about 20% of surface light (Dennison and others, 1993)','https://repository.si.edu/bitstream/handle/10088/2886/galleg_RefiningSAVHabitat.pdf']]],
  ['Quonochontaug Brook inlet',[['EPA Region 10 temperature guidance for salmonids, 2003: 16 °C core rearing, 20 °C migration','https://www.waterboards.ca.gov/water_issues/programs/tmdl/docs/303d_policydocs/375.pdf'],['USGS gauge, Pendleton Hill Brook near Clarks Falls, CT (01118300)','https://waterdata.usgs.gov/monitoring-location/01118300/'],['USGS gauge, Chipuxet River at West Kingston (01117350)','https://waterdata.usgs.gov/monitoring-location/01117350/'],['USGS gauge, Beaver River near Usquepaug (01117468)','https://waterdata.usgs.gov/monitoring-location/01117468/']]]];
@@ -529,6 +580,7 @@ document.getElementById('sources').innerHTML=`<p class="lead">Every number on th
  <p><b>Landsat.</b> WRS-2 path 12, row 31, Landsats 4–9, Collection 2 Level-2 surface temperature. Clouds, shadow and snow are masked with QA_PIXEL. “Interior” is the pond inset 150 m from shore; basins are inset 60–90 m. Scenes more than 3.5 robust standard deviations from a seasonal fit were dropped (20 of 679). Period curves are two-harmonic fits. Trend models were run with and without overpass time and satellite as covariates: 0.52–0.75 °C per decade for June–September.</p>
  <p><b>Sentinel-2.</b> Level-2A, tile 19TBF, 2015–2026, screened with the scene classification and SWIR. The chlorophyll indices failed validation and are not mapped.</p>
  <p><b>Depth.</b> NOAA NCEI CUDEM, NAVD88, filled at the far west edge from the adjacent 2016 tile. At Newport, mean sea level for 1983–2001 sat 0.09 m below NAVD88, and sea level has risen since. So depth below NAVD88 is within about 0.1 m of depth below today’s mean pond level.</p>
+ <p><b>3D view.</b> The watershed line is traced on the USGS 1 m lidar ground model, with depressions breached and the RIGIS 1:5,000 streams burned in. On land the ground is the lidar's; under water it is CUDEM. Trees are crowns 5 m and taller found on a 0.5 m canopy model from the same lidar; evergreen means green in the March 2026 photo. Land cover combines lidar heights, ground returns and return brightness with NAIP 2023 greenness and the March 2026 photo. Water levels use NOAA's depth rasters, which flood only land connected to the ocean; acres count watershed land that stays dry at today's high tide. None of it is field-checked; the <a href="https://github.com/RyanPocasset/Quonochontaug/blob/main/psi/METHODS.md" target="_blank" rel="noopener">3D methods note</a> has the details.</p>
  <p><b>Brook inlet.</b> Temperature, salinity and nutrients at the mouth come from URI Watershed Watch site WW477, sampled in the morning, May–October 2009–2013. The nitrogen load multiplies the brook’s mean total nitrogen by flow scaled from its drainage area, about half a square mile, and the long-term yield of three nearby USGS gauges. It assumes May–October concentrations hold year-round, so treat it as an order of magnitude. The 16 °C and 20 °C thresholds follow EPA’s temperature guidance for salmonids.</p></div></section>`;
 
 /* ---------- start: hash routes ---------- */
