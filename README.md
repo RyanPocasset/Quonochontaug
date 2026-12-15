@@ -2,7 +2,7 @@
 
 **Live map: https://ryanpocasset.github.io/Quonochontaug/**
 
-An interactive map and analysis of Quonochontaug Pond, a 769-acre coastal salt pond in Westerly and Charlestown, Rhode Island. It covers water testing from 2006 to 2024, algae and its seasonal timing, Landsat surface temperature since 1984, depth and bottom type, eelgrass, shoreline type, and the Quonochontaug Brook inlet at Harmonic Cove.
+An interactive map and analysis of Quonochontaug Pond, a 769-acre coastal salt pond in Westerly and Charlestown, Rhode Island. It covers water testing from 2006 to 2024, algae and its seasonal timing, Landsat surface temperature since 1984, depth and bottom type, eelgrass, shoreline type, and the water flowing in from the ocean, groundwater and streams.
 
 The **3D** tab adds **PPLT AGIKS-psi**, a 3D model of the pond's whole surface watershed from 2022 lidar: the pond floor under the water, the shore and barrier beach, every tree 5 m (16 ft) and taller, land cover, and NOAA sea-level rise from today's high tide to +3 ft.
 
@@ -18,7 +18,7 @@ Produced by **PPLT AGIKS**, Pocasset Pokanoket Land Trust.
 | The open-water interior now stays above 20 °C for about 98 days a year, against 61 in 1984–1999 | Landsat Collection 2: 659 clear scenes, 1984–2026 |
 | Mean depth 2.0 m; deepest point 4.8 m | NOAA NCEI CUDEM topobathy |
 | Eelgrass covered 70.6 acres in 2012, 33.5 in 2016 and 50.5 in 2021 | RIGIS eelgrass mapping |
-| The brook inlet ran a median 5.8 °C colder than Harmonic Cove on June–September mornings, with 1.7 mg/L nitrate-N | URI Watershed Watch site WW477, 2009–2013 |
+| About 5.5 ft³/s of fresh water reaches the pond, two-thirds of it up through the pond bottom and a third by 14 small mapped streams. The two stream mouths sampled carried 1.0–1.7 mg/L nitrate-N, against 0.008 in the pond | USGS SIR 2006–5271; RIGIS 1:5,000 streams; URI Watershed Watch sites WW477 and WW507 |
 | The watershed covers 3,117 acres with the pond. Half its land is under tree canopy, with 127,784 trees 5 m (16 ft) and taller | USGS 3DEP lidar, 2022 (3D tab) |
 | At 3 ft above today's high tide, 133 acres of land in the watershed flood and the water reaches 6 buildings | NOAA sea level rise data (3D tab) |
 
@@ -26,7 +26,7 @@ The Sources tab on the map lists every source and explains the methods.
 
 ## Link to a section
 
-Add one of these to the end of the URL to open a specific view: `#3d`, `#findings`, `#algae`, `#temperature`, `#water`, `#floor`, `#inlet` or `#sources`. For example, https://ryanpocasset.github.io/Quonochontaug/#temperature opens the temperature findings.
+Add one of these to the end of the URL to open a specific view: `#3d`, `#findings`, `#algae`, `#temperature`, `#water`, `#floor`, `#inputs` or `#sources`. For example, https://ryanpocasset.github.io/Quonochontaug/#temperature opens the temperature findings.
 
 ## Embed it
 
